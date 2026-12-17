@@ -1,0 +1,19 @@
+/* The host draws the widget card and its desktop material; no second background. */
+html, body { height: 100%; }
+main { padding: 8px 12px; max-width: none; }
+.widget-body { display: grid; gap: 10px; }
+.widget-row { border: 0; border-bottom: 1px solid var(--edge); background: transparent; padding: 4px 0 10px; }
+.widget-row:last-of-type { border-bottom: 0; }
+.widget-row .card-heading { flex-wrap: nowrap; gap: 8px; }
+.widget-row .device-title { gap: 8px; }
+.widget-row .device-icon { width: 30px; height: 30px; border-radius: var(--radius-md, 10px); }
+.widget-row .device-icon svg { width: 19px; height: 19px; }
+.widget-row h2 { font-size: 13px; letter-spacing: 0; }
+.widget-row .charge { font-size: 24px; }
+.widget-row p { font-size: 11px; margin: 3px 0; }
+.widget-row progress { height: 4px; margin-top: 8px; }
+.compact .widget-row .device-title .muted { display: none; }
+.compact .widget-row .device-icon { display: none; }
+.compact .widget-row h2 { font-size: 12px; }
+.compact .widget-row .charge { font-size: 22px; }
+.compact { gap: 4px; }

@@ -1,0 +1,1 @@
+"""Nya Akum plugin."""

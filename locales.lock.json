@@ -1,0 +1,10 @@
+{
+  "locales": {
+    "ru": {
+      "listing.description": "0c7d328df316",
+      "listing.name": "48605f281898"
+    }
+  },
+  "schema": "astra.plugin.locales/1",
+  "source": "en"
+}

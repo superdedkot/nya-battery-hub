@@ -1,0 +1,23 @@
+[plugin]
+id = "nya-akum"
+name = "Nya Battery Hub"
+version = "0.1.0"
+min_astra_version = "0.2.7"
+description = "A tool to track the battery levels of all your devices. Meow-meow-meooow."
+author = "Super DeD KoT"
+license = "GPL-3.0-or-later"
+
+[entry]
+command = "python"
+args = ["-m", "src.plugin"]
+runtimes = ["python"]
+
+[capabilities]
+tools = true
+ui_contributions = true
+
+[platform]
+os = ["windows"]
+
+[permissions]
+speak = { reason = "Remind you in Astra's voice when a connected device reaches 10% battery, then every 10 minutes below 10%." }
