@@ -1,0 +1,92 @@
+name: Windows package
+on:
+  push:
+    paths:
+      - '.github/workflows/windows-package.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: plugin-src
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: mihailinl/AstraPlugins
+          ref: 298b8bb534ccbe8adde228380bcce01dba072268
+          path: astra-tooling
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
+        with:
+          toolchain: stable
+      - uses: arduino/setup-protoc@c65c819552d16ad3c9b72d9dfd5ba5237b9c906b
+        with:
+          repo-token: ${{ github.token }}
+      - uses: actions/cache@v4
+        id: cli-cache
+        with:
+          path: |
+            ~/.cargo/bin/astra-plugin
+            ~/.cargo/registry
+            astra-tooling/target
+          key: windows-packer-298b8bb-v1
+      - name: Build packer
+        if: steps.cli-cache.outputs.cache-hit != 'true'
+        working-directory: astra-tooling/astra-plugin-cli
+        run: cargo install --path . --locked --force
+      - name: Test page
+        working-directory: plugin-src
+        run: |
+          node --check ui/app.js
+          node tests/ui-smoke.cjs
+      - name: Package Windows plugin
+        working-directory: plugin-src
+        run: |
+          set -euo pipefail
+          astra-plugin build . --target windows-x64 --reproducible --no-sign
+          astra-plugin verify nya-akum-0.1.0-windows-x64.astraplugin
+          mkdir -p ../dist
+          cp nya-akum-0.1.0-windows-x64.astraplugin ../dist/
+          cd ../dist
+          sha256sum *.astraplugin > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-package
+          path: dist/*
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-package
+          path: dist
+      - name: Verify checksums
+        working-directory: dist
+        run: sha256sum --check SHA256SUMS.txt
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be
+        id: attest
+        with:
+          subject-path: dist/*.astraplugin
+      - name: Publish installable assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          cp "$BUNDLE" dist/nya-akum-0.1.0.sigstore.json
+          gh release view v0.1.0 >/dev/null 2>&1 || gh release create v0.1.0 --title 'Nya Battery Hub 0.1.0' --notes 'Windows x64 plugin package. Unofficial BatteryHub adaptation for Astra. Custom Windows packaging workflow; catalog acceptance is not confirmed.'
+          gh release upload v0.1.0 dist/* --clobber
+          gh release edit v0.1.0 --draft=false
