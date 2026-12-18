@@ -36,7 +36,7 @@
 
 ## Разработка и проверки
 
-Плагин: ID `nya-akum`, версия **0.1.1**, Python SDK **0.6.5**.
+Плагин: ID `nya-akum`, версия **0.1.2**, native Rust launcher + Python SDK **0.6.5**.
 
 ```powershell
 python -m venv .venv
@@ -48,6 +48,20 @@ astra-plugin check . --strict
 ```
 
 Для разработки подключите исходную папку в режиме разработки Astra. После изменения backend перезапустите плагин. Исходники и локальное подключение не заменяют публикацию в каталоге.
+
+Native launcher встраивает Python-зависимости в Windows executable. Перед локальной
+сборкой подготовьте их из lock-файла:
+
+```powershell
+python -m pip install -r requirements.lock
+python -c "import site, shutil; from pathlib import Path; target=Path('runtime/site-packages'); shutil.rmtree(target, ignore_errors=True); shutil.copytree(site.getsitepackages()[0], target)"
+cargo build --release --bin nya_akum
+```
+
+В опубликованный Windows bundle попадает этот embedded SDK, поэтому установленный
+у пользователя Astra SDK не используется. Нужен только Python 3.11+; launcher
+проверяет embedded `DesktopWidget` API до запуска backend и передаёт Astra-аргументы
+без изменений.
 
 ### Встроенное ядро и исходники
 

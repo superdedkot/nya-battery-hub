@@ -1,0 +1,12 @@
+[package]
+name = "nya_akum"
+version = "0.1.2"
+edition = "2024"
+build = "build.rs"
+
+[[bin]]
+name = "nya_akum"
+path = "native-launcher/main.rs"
+
+[workspace]
+resolver = "2"

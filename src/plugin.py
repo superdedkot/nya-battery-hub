@@ -4,7 +4,15 @@ import time
 from contextlib import suppress
 from dataclasses import replace
 from astra_plugin_sdk import Field, Plugin, tool, ui_call, ui_page
-from astra_plugin_sdk.capability_types import DesktopWidget, UiContribution, WidgetFormat, WidgetSurface
+from astra_plugin_sdk.capability_types import UiContribution
+
+try:
+    from astra_plugin_sdk.capability_types import DesktopWidget, WidgetFormat, WidgetSurface
+except ImportError:
+    # Astra 0.2.7 can run the page/tool surface with older Python SDKs that do
+    # not know desktop widgets yet. Do not make the whole plugin unstartable
+    # merely because this optional UI capability is unavailable.
+    DesktopWidget = WidgetFormat = WidgetSurface = None
 from .devices import scan
 from .history import BatteryHistory
 from .alerts import BatteryAlerts
@@ -34,6 +42,8 @@ class NyaAkum(Plugin):
 
     async def get_ui_contributions(self):
         pages = [replace(page, transparent=True) for page in await super().get_ui_contributions()]
+        if DesktopWidget is None:
+            return pages
         widget = UiContribution.widget('battery', 'Nya Battery Hub', DesktopWidget(
             repeatable=True,
             formats=[

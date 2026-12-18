@@ -1,15 +1,15 @@
 [plugin]
 id = "nya-akum"
 name = "Nya Battery Hub"
-version = "0.1.1"
+version = "0.1.2"
 min_astra_version = "0.2.7"
 description = "A tool to track the battery levels of all your devices. Meow-meow-meooow."
 author = "Super DeD KoT"
 license = "GPL-3.0-or-later"
 
 [entry]
-command = "python"
-args = ["-m", "src.plugin"]
+command = "target/release/nya_akum"
+args = []
 runtimes = ["python"]
 
 [capabilities]

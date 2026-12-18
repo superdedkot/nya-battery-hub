@@ -7,7 +7,7 @@ import tempfile
 import zipfile
 
 root = Path(__file__).resolve().parents[1]
-bundle = root / 'nya-akum-0.1.0-windows-x64.astraplugin'
+bundle = root / 'nya-akum-0.1.2-windows-x64.astraplugin'
 with tempfile.TemporaryDirectory(prefix='nya-akum-') as directory:
     with zipfile.ZipFile(bundle) as archive:
         archive.extractall(directory)
